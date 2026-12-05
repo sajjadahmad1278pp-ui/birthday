@@ -1,0 +1,242 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy Birthday! 🎂</title>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  min-height: 100vh;
+  overflow: hidden;
+  font-family: 'Segoe UI', sans-serif;
+  background: linear-gradient(135deg, #16002b, #570078, #e60073);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.container {
+  position: relative;
+  z-index: 2;
+  width: 90%;
+  max-width: 550px;
+  padding: 35px 20px;
+  background: rgba(255,255,255,0.12);
+  border: 1px solid rgba(255,255,255,0.25);
+  border-radius: 25px;
+  backdrop-filter: blur(12px);
+  box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+  animation: appear 1.2s ease;
+}
+
+@keyframes appear {
+  from { opacity: 0; transform: scale(.7); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+h1 {
+  font-size: clamp(2rem, 8vw, 3.2rem);
+  color: #ffdf70;
+  text-shadow: 0 0 20px #ff66cc;
+  margin-bottom: 15px;
+}
+
+.subtitle {
+  font-size: 1.15rem;
+  margin-bottom: 20px;
+}
+
+.cake {
+  font-size: 90px;
+  margin: 15px 0;
+  animation: bounce 2s infinite;
+}
+
+@keyframes bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-12px); }
+}
+
+.message {
+  font-size: 17px;
+  line-height: 1.7;
+  margin: 15px 0 25px;
+}
+
+button {
+  padding: 14px 27px;
+  border: none;
+  border-radius: 30px;
+  background: linear-gradient(45deg, #ffcf33, #ff5eae);
+  color: #390044;
+  font-size: 17px;
+  font-weight: bold;
+  cursor: pointer;
+  box-shadow: 0 5px 20px #ff55bbaa;
+  transition: transform .3s;
+}
+
+button:hover {
+  transform: scale(1.08);
+}
+
+#surprise {
+  display: none;
+  margin-top: 22px;
+  font-size: 20px;
+  color: #ffe58a;
+  animation: appear 1s ease;
+}
+
+.balloon {
+  position: fixed;
+  bottom: -120px;
+  font-size: 45px;
+  animation: float 9s linear infinite;
+  z-index: 1;
+}
+
+@keyframes float {
+  to { transform: translateY(-120vh) rotate(25deg); }
+}
+
+canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 3;
+}
+
+@media(max-width: 480px) {
+  .container { padding: 25px 16px; }
+  .cake { font-size: 75px; }
+  .message { font-size: 15px; }
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="confetti"></canvas>
+
+<div class="container">
+  <div style="font-size:40px">🎉 🎈 🎊</div>
+
+  <h1>Happy Birthday!</h1>
+
+  <p class="subtitle">To Someone Truly Special ❤️</p>
+
+  <div class="cake">🎂</div>
+
+  <p class="message">
+    May your special day be filled with endless happiness,
+    beautiful memories, laughter and love.
+    May all your dreams come true! ✨
+  </p>
+
+  <button onclick="showSurprise()">
+    🎁 Open Your Surprise
+  </button>
+
+  <div id="surprise">
+    💖 You are amazing! 💖
+    <br>
+    Wishing you the happiest birthday ever! 🥳
+  </div>
+</div>
+
+<script>
+// Floating balloons
+const balloons = ["🎈", "🎈", "💖", "🎊", "✨"];
+
+balloons.forEach((emoji, i) => {
+  const b = document.createElement("div");
+  b.className = "balloon";
+  b.innerText = emoji;
+  b.style.left = (i * 20 + 5) + "%";
+  b.style.animationDelay = (i * 1.3) + "s";
+  document.body.appendChild(b);
+});
+
+// Surprise button
+function showSurprise() {
+  document.getElementById("surprise").style.display = "block";
+  startConfetti();
+}
+
+// Confetti animation
+const canvas = document.getElementById("confetti");
+const ctx = canvas.getContext("2d");
+
+let pieces = [];
+let animationRunning = false;
+
+function resizeCanvas() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+resizeCanvas();
+window.addEventListener("resize", resizeCanvas);
+
+function startConfetti() {
+  pieces = [];
+
+  for (let i = 0; i < 180; i++) {
+    pieces.push({
+      x: Math.random() * canvas.width,
+      y: -Math.random() * canvas.height,
+      size: Math.random() * 8 + 4,
+      speed: Math.random() * 4 + 2,
+      color: `hsl(${Math.random() * 360}, 100%, 60%)`,
+      rotation: Math.random() * 360
+    });
+  }
+
+  if (!animationRunning) {
+    animationRunning = true;
+    animateConfetti();
+  }
+}
+
+function animateConfetti() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  pieces.forEach((p) => {
+    p.y += p.speed;
+    p.rotation += 4;
+
+    if (p.y > canvas.height) {
+      p.y = -10;
+      p.x = Math.random() * canvas.width;
+    }
+
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.rotate(p.rotation * Math.PI / 180);
+    ctx.fillStyle = p.color;
+    ctx.fillRect(-p.size / 2, -p.size / 2,
+                 p.size, p.size);
+    ctx.restore();
+  });
+
+  requestAnimationFrame(animateConfetti);
+}
+
+// Initial confetti celebration
+startConfetti();
+</script>
+
+</body>
+</html>
